@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Felices 24, Matu ❤️‍🔥</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="icon" href="image.png" type="image/png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-deep: #050508;
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --silver: #c0c0c0;
+            --silver-light: #e8e8e8;
+            --violet-glow: rgba(138, 43, 226, 0.6);
+            --purple-deep: #240a42;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--silver-light);
+            font-family: 'Cinzel', serif;
+            overflow-x: hidden;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* SCREEN MANAGEMENT */
+        .screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease, transform 1s ease;
+            z-index: 10;
+        }
+
+        .screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(1.05);
+        }
+
+        /* 1. PASSWORD SCREEN */
+        #screen-lock {
+            background: radial-gradient(circle at center, #10081c 0%, #030205 100%);
+            z-index: 100;
+        }
+
+        .lock-container {
+            text-align: center;
+            padding: 2rem;
+            max-width: 450px;
+            width: 90%;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            background: rgba(5, 5, 8, 0.85);
+            box-shadow: 0 0 30px rgba(138, 43, 226, 0.2), inset 0 0 15px rgba(212, 175, 55, 0.1);
+            position: relative;
+        }
+
+        .lock-container::before, .lock-container::after {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            border: 1px solid var(--gold);
+        }
+        .lock-container::before { top: 5px; left: 5px; border-right: none; border-bottom: none; }
+        .lock-container::after { bottom: 5px; right: 5px; border-left: none; border-top: none; }
+
+        .ornament-lock {
+            font-size: 2.5rem;
+            color: var(--gold);
+            margin-bottom: 1rem;
+            text-shadow: 0 0 10px var(--violet-glow);
+            animation: pulse-lock 3s infinite ease-in-out;
+        }
+
+        @keyframes pulse-lock {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.08); opacity: 1; }
+        }
+
+        .lock-title {
+            font-size: 1.6rem;
+            letter-spacing: 3px;
+            color: var(--gold-light);
+            margin-bottom: 0.5rem;
+        }
+
+        .lock-subtitle {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 0.95rem;
+            color: #aaa;
+            margin-bottom: 2rem;
+        }
+
+        .lock-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .lock-input {
+            width: 100%;
+            padding: 0.8rem;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--gold);
+            color: var(--gold-light);
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            text-align: center;
+            letter-spacing: 5px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .lock-input:focus {
+            box-shadow: 0 0 10px var(--violet-glow);
+            border-color: #fff;
+        }
+
+        .lock-btn {
+            width: 100%;
+            padding: 0.8rem;
+            background: linear-gradient(135deg, #1f0933, #3a105c);
+            border: 1px solid var(--gold);
+            color: var(--gold-light);
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .lock-btn:hover {
+            background: linear-gradient(135deg, #3a105c, #5c1894);
+            box-shadow: 0 0 15px var(--violet-glow);
+        }
+
+        .error-msg {
+            color: #ff4d4d;
+            font-size: 0.85rem;
+            margin-top: 0.8rem;
+            min-height: 1.2rem;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .security-note {
+            font-size: 0.7rem;
+            color: #555;
+            margin-top: 1.5rem;
+        }
+
+        /* 3 & 4 & 5 & 6 & 7. MAIN EXPERIENCE SCREEN */
+        #screen-main {
+            background: #030205;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2rem 1rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.5s ease;
+        }
+
+        #screen-main.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* AUDIO CONTROLLER WIDGET */
+        .audio-widget {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            z-index: 20;
+            background: rgba(10, 5, 20, 0.7);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .audio-title {
+            font-size: 0.75rem;
+            color: var(--gold-light);
+            letter-spacing: 1px;
+        }
+
+        .audio-btn {
+            background: none;
+            border: none;
+            color: var(--gold);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.2s;
+        }
+
+        .audio-btn:hover {
+            transform: scale(1.2);
+        }
+
+        /* MAIN CONTENT OVERLAY */
+        .main-content-overlay {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            padding: 1rem 0;
+            pointer-events: none;
+        }
+
+        .main-header {
+            margin-top: 10px;
+            pointer-events: auto;
+        }
+
+        .main-title {
+            font-size: clamp(1.5rem, 4vw, 2.8rem);
+            font-weight: 900;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, #fff 30%, var(--gold) 70%, #c0c0c0 100%);
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(138, 43, 226, 0.5);
+            text-transform: uppercase;
+        }
+
+        .discover-btn-container {
+            margin-bottom: 20px;
+            pointer-events: auto;
+        }
+
+        .discover-btn {
+            background: linear-gradient(135deg, rgba(20, 10, 35, 0.9), rgba(50, 20, 80, 0.9));
+            color: var(--gold-light);
+            border: 1px solid var(--gold);
+            padding: 0.9rem 2.2rem;
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(138, 43, 226, 0.4), inset 0 0 10px rgba(212, 175, 55, 0.2);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .discover-btn:hover {
+            background: linear-gradient(135deg, rgba(40, 15, 70, 0.95), rgba(80, 30, 130, 0.95));
+            border-color: #fff;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.6), inset 0 0 15px rgba(255, 255, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* 8. LETTER SCREEN (PARCHMENT) */
+        #screen-letter {
+            background: rgba(2, 2, 5, 0.92);
+            backdrop-filter: blur(8px);
+            z-index: 30;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.2s ease;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+
+        #screen-letter.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .parchment {
+            background: #f4ebd0;
+            color: #2b1d0c;
+            width: 100%;
+            max-width: 680px;
+            padding: 2.5rem 2rem;
+            border-radius: 4px;
+            box-shadow: 0 0 50px rgba(212, 175, 55, 0.3), inset 0 0 60px rgba(139, 90, 43, 0.2);
+            border: 2px solid #b89742;
+            position: relative;
+            margin: auto;
+            transform: scale(0.9);
+            transition: transform 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #screen-letter.active .parchment {
+            transform: scale(1);
+        }
+
+        .parchment::before {
+            content: '';
+            position: absolute;
+            top: 10px; left: 10px; right: 10px; bottom: 10px;
+            border: 1px dashed #8b5a2b;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .corner-ornament {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border: 2px solid #8b5a2b;
+        }
+        .co-tl { top: 15px; left: 15px; border-right: none; border-bottom: none; }
+        .co-tr { top: 15px; right: 15px; border-left: none; border-bottom: none; }
+        .co-bl { bottom: 15px; left: 15px; border-right: none; border-top: none; }
+        .co-br { bottom: 15px; right: 15px; border-left: none; border-top: none; }
+
+        .letter-content {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            text-align: left;
+            margin-bottom: 2rem;
+            max-height: 55vh;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .letter-content::-webkit-scrollbar {
+            width: 6px;
+        }
+        .letter-content::-webkit-scrollbar-thumb {
+            background: #8b5a2b;
+            border-radius: 3px;
+        }
+
+        .next-to-final-btn {
+            background: #5a1834;
+            color: #f3e5ab;
+            border: 1px solid #b89742;
+            padding: 0.7rem 1.8rem;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .next-to-final-btn:hover {
+            background: #7a2046;
+            box-shadow: 0 0 15px rgba(184, 151, 66, 0.5);
+        }
+
+        /* 9. FINAL SCREEN */
+        #screen-final {
+            background: radial-gradient(circle at center, #150824 0%, #030205 100%);
+            z-index: 40;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.5s ease;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        #screen-final.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .final-seal {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #b89742, #e6ca65, #9c782b);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 1.5rem auto;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.6), inset 0 0 15px rgba(0, 0, 0, 0.4);
+            border: 3px solid #5a3e1b;
+            animation: pulse-seal 3s infinite ease-in-out;
+        }
+
+        @keyframes pulse-seal {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 30px rgba(212, 175, 55, 0.6); }
+            50% { transform: scale(1.05); box-shadow: 0 0 45px rgba(212, 175, 55, 0.9); }
+        }
+
+        .seal-text {
+            font-family: 'Cinzel', serif;
+            font-weight: 900;
+            font-size: 1.2rem;
+            color: #2b1d0c;
+            letter-spacing: 2px;
+        }
+
+        .final-quote {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            color: var(--gold-light);
+            max-width: 600px;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 15px rgba(138, 43, 226, 0.4);
+        }
+
+        .restart-btn {
+            background: transparent;
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            color: var(--silver);
+            padding: 0.6rem 1.5rem;
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .restart-btn:hover {
+            border-color: var(--gold);
+            color: var(--gold-light);
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        /* MOBILE ADJUSTMENTS */
+        @media(max-width: 768px) {
+            .lock-container {
+                padding: 1.5rem;
+            }
+            .parchment {
+                padding: 1.5rem 1rem;
+                max-height: 80vh;
+            }
+            .letter-content {
+                max-height: 50vh;
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. PASSWORD SCREEN -->
+    <div id="screen-lock" class="screen">
+        <div class="lock-container">
+            <div class="ornament-lock">🔒</div>
+            <h1 class="lock-title">ACCESO RESERVADO</h1>
+            <p class="lock-subtitle">"Solo quien conozca el secreto podrá descubrir esta reliquia."</p>
+            <div class="lock-input-group">
+                <input type="password" id="pass-input" class="lock-input" placeholder="••••" maxlength="4">
+                <button id="unlock-btn" class="lock-btn">DESBLOQUEAR</button>
+                <div id="error-message" class="error-msg"></div>
+            </div>
+            <div class="security-note">Nota: Hijo de perra pedime perdon por bloquearme ahora.</div>
+        </div>
+    </div>
+
+    <!-- AUDIO ELEMENT (Cambiar "nothings-new.mp3" por tu archivo de música real) -->
+    <audio id="bg-music" loop>
+        <source src="My One And Only Love - Mon Laferte, Silvana Estrada, Natalia Lafourcade Karaoke Instrumental Letra.mp3" type="audio/mpeg">
+        Tu navegador no soporta audio HTML5.
+    </audio>
+
+    <!-- 3, 4, 5, 6, 7. MAIN EXPERIENCE SCREEN -->
+    <div id="screen-main" class="screen">
+        <!-- Audio controller widget -->
+        <div class="audio-widget">
+            <span class="audio-title">🎵 My One And Only Love</span>
+            <button id="audio-toggle" class="audio-btn" title="Reproducir / Pausar">⏸️</button>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="mainCanvas"></canvas>
+        </div>
+
+        <div class="main-content-overlay">
+            <div class="main-header">
+                <h2 class="main-title">FELICES 24, MATU</h2>
+            </div>
+            <div class="discover-btn-container">
+                <button id="open-letter-btn" class="discover-btn">DESCUBRIR MI MENSAJE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 8. LETTER SCREEN -->
+    <div id="screen-letter" class="screen">
+        <div class="parchment">
+            <div class="corner-ornament co-tl"></div>
+            <div class="corner-ornament co-tr"></div>
+            <div class="corner-ornament co-bl"></div>
+            <div class="corner-ornament co-br"></div>
+            
+            <div id="letter-text" class="letter-content"></div>
+            
+            <button id="to-final-btn" class="next-to-final-btn" style="display: none;">Ver Sello Final</button>
+        </div>
+    </div>
+
+    <!-- 9. FINAL SCREEN -->
+    <div id="screen-final" class="screen">
+        <div class="final-seal">
+            <span class="seal-text">M.A.A.V.</span>
+        </div>
+        <p class="final-quote">"Una amistad digna de quedar escrita en la historia."</p>
+        <button id="restart-btn" class="restart-btn">Volver al inicio</button>
+    </div>
+
+    <script>
+        // CONTRASEÑA Y NAVEGACIÓN
+        const correctPassword = "0212";
+        const passInput = document.getElementById('pass-input');
+        const unlockBtn = document.getElementById('unlock-btn');
+        const errorMessage = document.getElementById('error-message');
+        const screenLock = document.getElementById('screen-lock');
+        const screenMain = document.getElementById('screen-main');
+        const screenLetter = document.getElementById('screen-letter');
+        const screenFinal = document.getElementById('screen-final');
+        const bgMusic = document.getElementById('bg-music');
+        const audioToggle = document.getElementById('audio-toggle');
+        const openLetterBtn = document.getElementById('open-letter-btn');
+        const letterTextContainer = document.getElementById('letter-text');
+        const toFinalBtn = document.getElementById('to-final-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        let experienceStarted = false;
+
+        // Manejo de desbloqueo
+        function handleUnlock() {
+            if (passInput.value === correctPassword) {
+                errorMessage.textContent = "";
+                // Animación de salida del candado / pantalla de acceso
+                screenLock.classList.add('hidden');
+                screenMain.classList.add('active');
+                
+                // Iniciar música
+                bgMusic.play().then(() => {
+                    experienceStarted = true;
+                }).catch(error => {
+                    console.log("Reproducción automática bloqueada por el navegador:", error);
+                });
+
+                // Iniciar animaciones de Canvas
+                initCanvasAnimation();
+            } else {
+                errorMessage.textContent = "¡Contraseña incorrecta! Escribi bien Conchita.";
+                passInput.value = "";
+                passInput.focus();
+            }
+        }
+
+        unlockBtn.addEventListener('click', handleUnlock);
+        passInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleUnlock();
+        });
+
+        // Control de audio widget
+        audioToggle.addEventListener('click', () => {
+            if (bgMusic.paused) {
+                bgMusic.play();
+                audioToggle.textContent = "⏸️";
+            } else {
+                bgMusic.pause();
+                audioToggle.textContent = "▶️";
+            }
+        });
+
+        // CARTA PERSONALIZADA (Texto exacto solicitado)
+        const exactLetterContent = `Querido Matu:
+
+KJSHDKAHSKDJHKJDHAK vaaaa primero que nada Feliz Cumple N° 24, realmente sos la unica persona que le puedo decir cosas que no suelo decirle ni a mis amigas y creo que a pesar de ser mi amigo y encima HOMBRE te quiero demasiado, sos muy buena persona muy buen amigo, y deseguro un muy buen hombre, o va esa es mi vista hacia vos que espero sea así.
+Quiero que sepas que sos una de las personas que se volvio importante en mi vida, y que me alegra mucho que seas mi amigo, tambien el hecho de que me hayas dejado conocerte, conocer tu vida, tus gustos, tu forma de ser, de por si casi todo de vos, va ya se que no todo me lo contas pero bueno eso es otro tema. JSJSJSJSJSJJSJSJSJJS
+En fin, te volviste alguien especial para mi porque se que puedo confiar en vos, y que me vas a escuchar y aconsejar, y eso es algo que no se encuentra en cualquier amistad, y aunque me hagas bulling despues JAJAJAJAJAJAJAJAJ al fin y al cabo me haces reir y sentir bien :). Aveces hasta siento que podrias ser mi refugio seguro, porque al estar lejos no siento tu mirada de juzgamiento AJAJAJAJJAJAJAJJAJA, y bueno es una manera demasiado linda para mi sentirme bien con vos, ojala que vos sientas lo mismo conmigo, que me veas como una amistad segura y confiable.
+Espero que pases un dia lindo o que hayas pasado un lindo día dependiendo en que momento estés viendo esto, y deseo con lo mas profundo de mi corazon que seas feliz el resto de vida, asi sea solo o acompañado, con o sin hijos, con o sin pelo JAJAJAJAJAJAJAJAJAAJAJ.
+Hasta que se me corte el internet o que en algun punto de nuestras vidas decidamos no seguir con nuestra amistad, te quiero mucho y espero que podamos seguir conociendonos, compartiendo cosas juntos, y que seamos amigos por mucho mas tiempo. Que puedas seguir creciendo como persona, que todo lo que te propongas lo logres y que nunca pierdas tu escencia.
+
+Felices 24 años Matias Agustin Arellano Velázquez, te quiero amigue`;
+
+        function typeWriterEffect() {
+            letterTextContainer.textContent = "";
+            toFinalBtn.style.display = "none";
+            let i = 0;
+            const speed = 18; // Velocidad de escritura en ms
+
+            function typing() {
+                if (i < exactLetterContent.length) {
+                    letterTextContainer.textContent += exactLetterContent.charAt(i);
+                    i++;
+                    letterTextContainer.scrollTop = letterTextContainer.scrollHeight;
+                    setTimeout(typing, speed);
+                } else {
+                    // Mostrar botón final al terminar de escribir la carta
+                    toFinalBtn.style.display = "inline-block";
+                }
+            }
+            typing();
+        }
+
+        openLetterBtn.addEventListener('click', () => {
+            screenLetter.classList.add('active');
+            typeWriterEffect();
+        });
+
+        toFinalBtn.addEventListener('click', () => {
+            screenLetter.classList.remove('active');
+            screenFinal.classList.add('active');
+        });
+
+        restartBtn.addEventListener('click', () => {
+            screenFinal.classList.remove('active');
+            screenMain.classList.remove('active');
+            screenLock.classList.remove('hidden');
+            passInput.value = "";
+            bgMusic.pause();
+            bgMusic.currentTime = 0;
+            audioToggle.textContent = "⏸️";
+        });
+
+
+        // ANIMACIÓN DE CANVAS (Agujero negro, estrellas, palabras flotantes y corazón de cuchillos medievales)
+        function initCanvasAnimation() {
+            const canvas = document.getElementById('mainCanvas');
+            const ctx = canvas.getContext('2d');
+
+            let width, height;
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            // Estrellas de fondo
+            const stars = [];
+            for (let i = 0; i < 150; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    radius: Math.random() * 1.5,
+                    alpha: Math.random(),
+                    speed: Math.random() * 0.02 + 0.005
+                });
+            }
+
+            // Palabras flotantes solicitadas
+            const phrasesData = [
+                "Te quiero", "Conchita", "Felices 24", "Matu", 
+                "Hasta que se me caiga el internet", "Mi gran amigo", "Una amistad virtual", 
+                "Te quiero hijodeperra", "Feliz cumpleaños"
+            ];
+
+            const floatingWords = phrasesData.map((text, index) => {
+                const angle = (index / phrasesData.length) * Math.PI * 2;
+                return {
+                    text: text,
+                    angle: angle,
+                    distance: 180 + Math.random() * 120,
+                    speed: (Math.random() * 0.003 - 0.0015),
+                    size: Math.floor(Math.random() * 4) + 14
+                };
+            });
+
+            // Configuración de cuchillos del corazón medieval
+            const knifeCount = 28;
+
+            let time = 0;
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                time += 0.015;
+
+                const centerX = width / 2;
+                const centerY = height / 2 - 20;
+
+                // 1. Dibujar estrellas y nebulosas
+                ctx.save();
+                stars.forEach(star => {
+                    star.alpha += star.speed;
+                    if (star.alpha > 1 || star.alpha < 0.2) star.speed *= -1;
+                    ctx.fillStyle = `rgba(220, 200, 255, ${star.alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                ctx.restore();
+
+                // 2. Agujero Negro Violeta Central
+                ctx.save();
+                // Halo de brillo exterior
+                const outerGlow = ctx.createRadialGradient(centerX, centerY, 30, centerX, centerY, 140);
+                outerGlow.addColorStop(0, 'rgba(138, 43, 226, 0.8)');
+                outerGlow.addColorStop(0.5, 'rgba(75, 0, 130, 0.4)');
+                outerGlow.addColorStop(1, 'transparent');
+                ctx.fillStyle = outerGlow;
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, 140, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Anillo de acreción giratorio
+                ctx.translate(centerX, centerY);
+                ctx.rotate(time * 0.5);
+                const ringGrad = ctx.createLinearGradient(-100, -100, 100, 100);
+                ringGrad.addColorStop(0, 'rgba(212, 175, 55, 0.8)');
+                ringGrad.addColorStop(0.5, 'rgba(186, 85, 211, 0.9)');
+                ringGrad.addColorStop(1, 'rgba(255, 255, 255, 0.9)');
+                ctx.strokeStyle = ringGrad;
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 95, 45, Math.PI / 4, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+
+                // Núcleo completamente oscuro
+                ctx.save();
+                ctx.fillStyle = '#020104';
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, 42, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(212, 175, 55, 0.6)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.restore();
+
+
+                // 3. Corazón formado por cuchillos medievales flotantes
+                ctx.save();
+                const heartScaleFactor = Math.min(width, height) / 750;
+                const baseRadius = 140 * heartScaleFactor;
+
+                for (let i = 0; i < knifeCount; i++) {
+                    const t = (i / knifeCount) * Math.PI * 2;
+                    
+                    // Ecuación paramétrica de un corazón
+                    const hx = 16 * Math.pow(Math.sin(t), 3);
+                    const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+
+                    const targetX = centerX + hx * (baseRadius / 16);
+                    const targetY = centerY + hy * (baseRadius / 16);
+
+                    // Movimiento flotante sutil individual
+                    const floatX = targetX + Math.sin(time * 2 + i) * 3;
+                    const floatY = targetY + Math.cos(time * 2 + i) * 3;
+
+                    ctx.save();
+                    ctx.translate(floatX, floatY);
+                    
+                    // Rotar el cuchillo para que siga la curvatura del corazón
+                    const angleTangent = t + Math.PI / 2 + Math.sin(time + i) * 0.05;
+                    ctx.rotate(angleTangent);
+
+                    // Dibujar silueta estilizada de cuchillo medieval ornamental (Hoja plateada, detalles dorados, mango oscuro)
+                    // Hoja
+                    ctx.fillStyle = '#d0d0d0';
+                    ctx.beginPath();
+                    ctx.moveTo(0, -18);
+                    ctx.lineTo(3, -2);
+                    ctx.lineTo(0, 15);
+                    ctx.lineTo(-3, -2);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    // Brillo de hoja
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 0.8;
+                    ctx.stroke();
+
+                    // Guarda dorada
+                    ctx.fillStyle = '#d4af37';
+                    ctx.fillRect(-6, -2, 12, 3);
+
+                    // Mango oscuro ornamental
+                    ctx.fillStyle = '#2b1d0c';
+                    ctx.fillRect(-2, 1, 4, 12);
+
+                    // Detalle dorado en pomo
+                    ctx.fillStyle = '#d4af37';
+                    ctx.beginPath();
+                    ctx.arc(0, 14, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.restore();
+                }
+                ctx.restore();
+
+
+                // 4. Palabras flotantes alrededor
+                ctx.save();
+                ctx.font = '14px "Cinzel", serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                floatingWords.forEach(fw => {
+                    fw.angle += fw.speed;
+                    const currentDist = fw.distance + Math.sin(time + fw.angle) * 10;
+                    const wx = centerX + Math.cos(fw.angle) * currentDist;
+                    const wy = centerY + Math.sin(fw.angle) * (currentDist * 0.75); // un poco elíptico
+
+                    ctx.fillStyle = 'rgba(232, 232, 232, 0.85)';
+                    ctx.shadowColor = 'rgba(186, 85, 211, 0.8)';
+                    ctx.shadowBlur = 8;
+                    ctx.font = `${fw.size}px "Cinzel", serif`;
+                    ctx.fillText(fw.text, wx, wy);
+                });
+                ctx.restore();
+
+                requestAnimationFrame(animate);
+            }
+
+            animate();
+        }
+    </script>
+</body>
+</html>
